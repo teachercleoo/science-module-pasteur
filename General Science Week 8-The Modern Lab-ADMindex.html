@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Science Module: Louis Pasteur</title>
+    <style>
+        /* --- GLOBAL STYLES & FONTS --- */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        
+        /* Animated Gradient Background */
+        body { 
+            background: linear-gradient(-45deg, #0f172a, #1e3a8a, #0284c7, #06b6d4);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: #334155; 
+            line-height: 1.6; 
+            overflow-x: hidden; 
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating Background Bubbles */
+        .bg-bubbles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; overflow: hidden; pointer-events: none; }
+        .bubble { position: absolute; bottom: -100px; width: 40px; height: 40px; background: rgba(255, 255, 255, 0.1); border-radius: 50%; animation: rise 10s infinite ease-in; }
+        .bubble:nth-child(1) { width: 40px; height: 40px; left: 10%; animation-duration: 8s; }
+        .bubble:nth-child(2) { width: 80px; height: 80px; left: 20%; animation-duration: 12s; animation-delay: 1s; }
+        .bubble:nth-child(3) { width: 50px; height: 50px; left: 35%; animation-duration: 7s; animation-delay: 2s; }
+        .bubble:nth-child(4) { width: 90px; height: 90px; left: 50%; animation-duration: 11s; animation-delay: 0s; }
+        .bubble:nth-child(5) { width: 35px; height: 35px; left: 80%; animation-duration: 6s; animation-delay: 1.5s; }
+        
+        @keyframes rise {
+            0% { bottom: -100px; transform: translateX(0); opacity: 1; }
+            50% { transform: translateX(100px); }
+            100% { bottom: 1080px; transform: translateX(-200px); opacity: 0; }
+        }
+
+        .progress-container { width: 100%; height: 8px; background: rgba(255,255,255,0.2); position: fixed; top: 0; z-index: 100; backdrop-filter: blur(5px); }
+        .progress-bar { height: 8px; background: #fbbf24; width: 0%; border-radius: 0 4px 4px 0; box-shadow: 0 0 10px #fbbf24;}
+
+        /* --- HERO SECTION --- */
+        .hero { height: 75vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; color: white; padding: 20px; position: relative; }
+        .hero h1 { font-size: 4.5rem; color: #fbbf24; text-shadow: 0 0 20px rgba(251, 191, 36, 0.5); margin-bottom: 10px; font-weight: 800; }
+        .hero p { font-size: 1.5rem; font-weight: 400; letter-spacing: 1px; }
+        .badge { background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(10px); padding: 8px 20px; border-radius: 30px; font-size: 1rem; margin-top: 20px; border: 1px solid rgba(255,255,255,0.4); box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+
+        /* --- GLASSMORPHISM CONTAINERS --- */
+        .section { padding: 60px 20px; }
+        .container { max-width: 1100px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 40px; align-items: stretch; }
+        .reverse { flex-direction: row-reverse; }
+        
+        .glass-box {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            flex: 1; min-width: 320px;
+        }
+
+        .glass-box h2 { color: #1e3a8a; font-size: 2.2rem; margin-bottom: 20px; border-bottom: 4px solid #fbbf24; display: inline-block; }
+        .glass-box p { font-size: 1.1rem; margin-bottom: 15px; color: #475569; }
+
+        /* Offline Graphic Box */
+        .svg-box { 
+            flex: 1; min-width: 300px; text-align: center; 
+            background: rgba(255, 255, 255, 0.9); border-radius: 20px; padding: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2); border: 2px solid #e2e8f0;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+        .caption { font-size: 1rem; color: #1e3a8a; font-weight: 600; margin-top: 15px; background: #e0f2fe; padding: 5px 15px; border-radius: 20px; }
+
+        /* --- INTERACTIVE FLIP CARDS --- */
+        .flip-container { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 25px; }
+        .flip-card { background-color: transparent; width: 100%; height: 160px; perspective: 1000px; cursor: pointer; flex: 1; min-width: 200px; }
+        .flip-card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.6s; transform-style: preserve-3d; border-radius: 15px; box-shadow: 0 8px 16px rgba(0,0,0,0.1); }
+        .flip-card:hover .flip-card-inner { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; border-radius: 15px; }
+        .flip-card-front { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: white; border: 2px solid #60a5fa; font-weight: 600; font-size: 1.2rem; }
+        .flip-card-front::after { content: 'Tap or Hover ➔'; font-size: 0.8rem; margin-top: 10px; color: #93c5fd; font-weight: normal; }
+        .flip-card-back { background: #fbbf24; color: #1e3a8a; transform: rotateY(180deg); font-size: 1rem; font-weight: 600; }
+
+        /* --- MINI GAME: GERM POPPER --- */
+        .game-section { background: rgba(30, 58, 138, 0.85); backdrop-filter: blur(10px); color: white; text-align: center; padding: 50px 20px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.2); max-width: 1100px; margin: 40px auto; box-shadow: 0 15px 35px rgba(0,0,0,0.3); }
+        .game-section h2 { color: #38bdf8; margin-bottom: 10px; font-size: 2rem; }
+        .game-area { height: 220px; background: rgba(15, 23, 42, 0.8); border-radius: 15px; border: 2px dashed #94a3b8; position: relative; margin-top: 20px; overflow: hidden; cursor: crosshair; }
+        .germ { font-size: 3rem; position: absolute; cursor: pointer; transition: all 0.2s; user-select: none; animation: float 3s infinite alternate ease-in-out; }
+        .germ:active { transform: scale(0.3); }
+
+        /* --- YOUTUBE LINKS ZONE --- */
+        .yt-zone { background: rgba(255,255,255,0.95); padding: 50px; border-radius: 20px; max-width: 1100px; margin: 40px auto; text-align: center; box-shadow: 0 15px 35px rgba(0,0,0,0.2); border: 3px solid #f87171;}
+        .yt-zone h2 { color: #dc2626; border-bottom: 4px solid #dc2626; display: inline-block; padding-bottom: 5px; margin-bottom: 10px; }
+        .yt-grid { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
+        .yt-card { background: #ffffff; border: 2px solid #cbd5e1; padding: 25px; border-radius: 15px; width: 300px; text-decoration: none; color: #0f172a; transition: 0.3s; box-shadow: 0 5px 15px rgba(0,0,0,0.05); display: flex; flex-direction: column; align-items: center; }
+        .yt-card:hover { transform: translateY(-10px); border-color: #dc2626; box-shadow: 0 15px 30px rgba(220, 38, 38, 0.3); background: #fef2f2; }
+        .yt-icon { font-size: 3.5rem; margin-bottom: 15px; }
+        .yt-card h4 { margin-bottom: 10px; font-size: 1.1rem; color: #1e293b; }
+        .yt-card span { font-size: 0.9rem; color: white; background: #dc2626; padding: 5px 12px; border-radius: 15px; font-weight: bold; }
+
+        /* --- GAMIFIED QUIZ --- */
+        .quiz-container { max-width: 800px; margin: 0 auto; background: rgba(255,255,255,0.95); border-radius: 20px; padding: 50px; box-shadow: 0 15px 35px rgba(0,0,0,0.2); }
+        .quiz-container h2 { text-align: center; color: #1e3a8a; margin-bottom: 10px; font-size: 2.2rem; }
+        .score-board { text-align: center; font-size: 1.3rem; font-weight: 800; color: #059669; margin-bottom: 30px; background: #d1fae5; padding: 10px; border-radius: 10px; }
+        .question { margin-bottom: 25px; background: #f8fafc; padding: 25px; border-radius: 15px; border-left: 6px solid #3b82f6; }
+        .question p { font-size: 1.15rem; font-weight: 600; margin-bottom: 15px; color: #1e293b; }
+        .options button { display: block; width: 100%; padding: 15px; margin-bottom: 10px; background-color: white; border: 2px solid #cbd5e1; border-radius: 10px; font-size: 1rem; cursor: pointer; transition: 0.2s; text-align: left; font-weight: 500; }
+        .options button:hover:not(:disabled) { background-color: #eff6ff; border-color: #3b82f6; transform: translateX(5px); }
+        .options button:disabled { cursor: not-allowed; }
+        #celebration { display: none; text-align: center; margin-top: 30px; padding: 25px; background: #dcfce7; border-radius: 15px; border: 2px solid #22c55e; animation: popIn 0.5s; }
+
+        /* --- REFERENCES FOOTER --- */
+        .references { background: rgba(15, 23, 42, 0.9); color: #cbd5e1; padding: 40px 20px; text-align: left; font-size: 0.9rem; margin-top: 50px; }
+        .ref-container { max-width: 1000px; margin: 0 auto; }
+        .ref-container h3 { color: #fbbf24; border-bottom: 1px solid #475569; padding-bottom: 10px; margin-bottom: 15px; }
+        .ref-container ul { list-style: none; }
+        .ref-container li { margin-bottom: 10px; padding-left: 20px; position: relative; }
+        .ref-container li::before { content: "📚"; position: absolute; left: 0; top: 0; }
+
+        @keyframes float { from { transform: translateY(0px) rotate(0deg); } to { transform: translateY(-15px) rotate(10deg); } }
+        @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 3rem; }
+            .container { flex-direction: column !important; }
+            .glass-box { padding: 25px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Bubbles -->
+    <div class="bg-bubbles">
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-container"><div class="progress-bar" id="myBar"></div></div>
+
+    <!-- HERO SECTION -->
+    <header class="hero">
+        <h1>Louis Pasteur</h1>
+        <p>The Father of Modern Microbiology</p>
+        <span class="badge">🧬 Science ADM Module (Interactive Version)</span>
+    </header>
+
+    <!-- SECTION 1: Germ Theory -->
+    <section class="section">
+        <div class="container">
+            <div class="glass-box">
+                <h2>1. The Germ Theory</h2>
+                <p>Noong unang panahon, naniniwala ang mga siyentipiko sa <strong>Spontaneous Generation</strong>. Akala nila, ang mga bacteria at insekto ay bigla na lang lumalabas mula sa mga patay na bagay!</p>
+                <p>Pinatunayan ni Louis Pasteur na mali ito gamit ang kanyang <strong>Swan-Neck Flask Experiment</strong>. Ipinakita niya na ang hangin ay may mga maliliit na mikrobyo. Ang kurbadang leeg ng flask niya ang pumigil sa mga alikabok at germs, kaya nanatiling malinis ang sabaw (broth) sa loob!</p>
+                
+                <div class="flip-container">
+                    <div class="flip-card">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">Spontaneous Generation</div>
+                            <div class="flip-card-back"><br>❌ Ang lumang paniniwala na ang buhay ay galing sa non-living matter.</div>
+                        </div>
+                    </div>
+                    <div class="flip-card">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">Biogenesis</div>
+                            <div class="flip-card-back"><br>✅ Ang scientific rule na ang buhay ay nagmumula lamang sa isa pang buhay!</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- OFFLINE GRAPHIC 1: SWAN NECK FLASK -->
+            <div class="svg-box">
+                <svg viewBox="0 0 200 200" width="100%" height="220">
+                    <rect x="20" y="170" width="160" height="10" fill="#94a3b8" rx="5"/>
+                    <path d="M100 60 L100 110 L50 170 L150 170 L100 110" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="8" stroke-linejoin="round"/>
+                    <path d="M100 60 C100 0, 170 10, 170 50 C170 90, 130 80, 130 110" fill="none" stroke="#0ea5e9" stroke-width="8" stroke-linecap="round"/>
+                    <path d="M60 155 L140 155 L145 166 L55 166 Z" fill="#fbbf24" />
+                    <circle cx="150" cy="50" r="5" fill="#ef4444"/>
+                    <circle cx="165" cy="55" r="4" fill="#ef4444"/>
+                    <circle cx="155" cy="40" r="6" fill="#ef4444"/>
+                </svg>
+                <div class="caption">Swan-Neck Flask: Traps the Germs (Red)</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MINI GAME INTERMISSION -->
+    <section class="section" style="padding-top: 0;">
+        <div class="game-section">
+            <h2>🦠 Interactive: Pasteurize the Milk!</h2>
+            <p>Ang Pasteurization ay gumagamit ng init para patayin ang mga harmful bacteria. <br><strong>I-click/I-tap ang mga germs para painitan at sirain sila!</strong></p>
+            <div class="game-area" id="gameArea"></div>
+            <p id="gameStatus" style="margin-top: 15px; color: #a7f3d0; font-size: 1.2rem; font-weight: bold;"></p>
+        </div>
+    </section>
+
+    <!-- SECTION 2: Pasteurization -->
+    <section class="section">
+        <div class="container reverse">
+            <div class="glass-box">
+                <h2>2. Pasteurization</h2>
+                <p>Noong 1860s, namomroblema ang mga French wine makers dahil napapanis agad ang kanilang mga alak. Natuklasan ni Pasteur na bacteria ang may kasalanan nito.</p>
+                <p>Nakaimbento siya ng solusyon: dahan-dahang initin ang liquid (mga 60°C - 72°C) para mamatay ang masasamang mikrobyo, pero hindi dapat kumulo para hindi masira ang lasa. Ito ang tinatawag nating <strong>Pasteurization</strong>. Dahil dito, ligtas inumin ang mga gatas (milk) at juices natin ngayon!</p>
+            </div>
+            
+            <!-- OFFLINE GRAPHIC 2: MILK & HEAT -->
+            <div class="svg-box">
+                <svg viewBox="0 0 200 200" width="100%" height="220">
+                    <rect x="65" y="60" width="70" height="100" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="8"/>
+                    <rect x="85" y="30" width="30" height="30" fill="#ffffff" stroke="#1e293b" stroke-width="8"/>
+                    <line x1="55" y1="60" x2="145" y2="60" stroke="#1e293b" stroke-width="8" stroke-linecap="round"/>
+                    <text x="73" y="120" font-family="Poppins" font-weight="800" font-size="20" fill="#1e293b">MILK</text>
+                    <path d="M75 175 Q85 155 95 175 T115 175 T135 175" fill="none" stroke="#ef4444" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M75 190 Q85 170 95 190 T115 190 T135 190" fill="none" stroke="#f97316" stroke-width="6" stroke-linecap="round"/>
+                </svg>
+                <div class="caption">Heat (Pasteurization) makes food safe!</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 3: Vaccines -->
+    <section class="section">
+        <div class="container">
+            <div class="glass-box">
+                <h2>3. Vaccines & Immunity</h2>
+                <p>Nadiskubre rin ni Pasteur na kapag gumamit ka ng pinahinang (weakened) virus at itinurok ito sa katawan, matututo ang immune system natin na labanan ito.</p>
+                <p>Pinakasikat niyang ginawa ito noong 1885. Isang 9-taong gulang na bata (Joseph Meister) ang nakagat ng asong may Rabies. Ginamit ni Pasteur ang kanyang kauna-unahang <strong>Rabies Vaccine</strong> at matagumpay niyang nailigtas ang buhay ng bata!</p>
+            </div>
+            
+            <!-- OFFLINE GRAPHIC 3: VACCINE & IMMUNITY -->
+            <div class="svg-box">
+                <svg viewBox="0 0 200 200" width="100%" height="220">
+                    <path d="M100 20 L160 40 L160 100 C160 150, 100 190, 100 190 C100 190, 40 150, 40 100 L40 40 Z" fill="#dbeafe" stroke="#3b82f6" stroke-width="8" stroke-linejoin="round"/>
+                    <rect x="90" y="80" width="20" height="60" rx="3" fill="#ffffff" stroke="#1e293b" stroke-width="6"/>
+                    <rect x="80" y="80" width="40" height="10" rx="2" fill="#1e293b"/>
+                    <rect x="95" y="60" width="10" height="20" fill="#1e293b"/>
+                    <line x1="100" y1="140" x2="100" y2="170" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+                    <rect x="93" y="100" width="14" height="35" fill="#10b981"/>
+                </svg>
+                <div class="caption">Vaccines: The Shield of the Immune System</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- YOUTUBE WATCH ZONE (Smart Internet Required Links) -->
+    <section class="section">
+        <div class="yt-zone">
+            <h2>📺 Manood sa YouTube!</h2>
+            <p>Kung naka-on ang iyong Data o Wi-Fi, i-click ang mga buttons sa ibaba. Dadalhin ka nito sa YouTube para mapanood ang mga explainer videos na ito.</p>
+            
+            <div class="yt-grid">
+                <!-- URL 1 from User -->
+                <a href="https://www.youtube.com/watch?v=2JdBH2tys6M" target="_blank" class="yt-card" onclick="checkInternet(event)">
+                    <div class="yt-icon">🔬</div>
+                    <h4>Micro-Biology: Crash Course</h4>
+                    <span>Click to Watch</span>
+                </a>
+                
+                <!-- URL 2 from User -->
+                <a href="https://www.youtube.com/watch?v=yJ3TqOXRqk4" target="_blank" class="yt-card" onclick="checkInternet(event)">
+                    <div class="yt-icon">🥛</div>
+                    <h4>What is Pasteurization?</h4>
+                    <span>Click to Watch</span>
+                </a>
+
+                <!-- URL 3 from User -->
+                <a href="https://www.youtube.com/watch?v=BWqD4H_ExgI" target="_blank" class="yt-card" onclick="checkInternet(event)">
+                    <div class="yt-icon">🐶</div>
+                    <h4>History of the Rabies Vaccine</h4>
+                    <span>Click to Watch</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- INTERACTIVE QUIZ -->
+    <section class="section">
+        <div class="quiz-container">
+            <h2>📝 Module Assessment</h2>
+            <div class="score-board">Your Score: <span id="scoreText">0</span> / 3</div>
+            
+            <div class="question" id="q1-box">
+                <p>1. Ano ang tawag sa paniniwala na ang mga living things ay biglang lumilitaw mula sa mga non-living things (na pinatunayan ni Pasteur na mali)?</p>
+                <div class="options">
+                    <button onclick="answer(this, 1, false)">A. Photosynthesis</button>
+                    <button onclick="answer(this, 1, false)">B. Biogenesis</button>
+                    <button onclick="answer(this, 1, true)">C. Spontaneous Generation</button>
+                </div>
+            </div>
+
+            <div class="question" id="q2-box">
+                <p>2. Bakit natin pinapainitan ang gatas at juices gamit ang Pasteurization?</p>
+                <div class="options">
+                    <button onclick="answer(this, 2, false)">A. Para maging keso ang gatas.</button>
+                    <button onclick="answer(this, 2, true)">B. Para patayin ang mga harmful bacteria na nagdudulot ng sakit.</button>
+                    <button onclick="answer(this, 2, false)">C. Para mas maging matamis ang lasa nito.</button>
+                </div>
+            </div>
+
+            <div class="question" id="q3-box">
+                <p>3. Anong nakakamatay na sakit ang matagumpay na nagamot ni Pasteur gamit ang kanyang kauna-unahang vaccine noong 1885?</p>
+                <div class="options">
+                    <button onclick="answer(this, 3, false)">A. Tuberculosis</button>
+                    <button onclick="answer(this, 3, false)">B. COVID-19</button>
+                    <button onclick="answer(this, 3, true)">C. Rabies</button>
+                </div>
+            </div>
+
+            <div id="celebration">
+                <h3 style="color: #15803d; font-size: 1.8rem;">🎉 Excellent Work!</h3>
+                <p>You have successfully completed the Science Module.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- REFERENCES FOOTER -->
+    <footer class="references">
+        <div class="ref-container">
+            <h3>📚 References / Mga Sanggunian</h3>
+            <ul>
+                <li><strong>Britannica, T. Editors of Encyclopaedia (2024).</strong> <em>Louis Pasteur.</em> Encyclopedia Britannica.</li>
+                <li><strong>YouTube Resources:</strong> Videos from <em>Crash Course</em>, <em>MDARD</em>, and <em>National Geographic</em>.</li>
+                <li><em>Graphics and Interactive Elements created via HTML/CSS SVGs (No external images used for ADM Offline Compatibility).</em></li>
+            </ul>
+            <p style="text-align: center; margin-top: 30px; font-size: 0.8rem; color: #94a3b8;">Created for Alternative Delivery Mode (ADM) - General Science</p>
+        </div>
+    </footer>
+
+    <!-- SCRIPTS -->
+    <script>
+        // --- 1. SCROLL PROGRESS BAR ---
+        window.onscroll = function() {
+            let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            let scrolled = (winScroll / height) * 100;
+            document.getElementById("myBar").style.width = scrolled + "%";
+        };
+
+        // --- 2. SMART YOUTUBE INTERNET DETECTOR ---
+        function checkInternet(event) {
+            if (!navigator.onLine) {
+                event.preventDefault();
+                alert("⚠️ Oops! Walang internet connection. I-on muna ang iyong Wi-Fi o Mobile Data para mapanood ang YouTube video na ito.");
+            }
+        }
+
+        // --- 3. GERM POPPER GAME ---
+        const gameArea = document.getElementById('gameArea');
+        const germs = ['🦠', '🧫', '🧪', '🦠', '🦠'];
+        let germsLeft = 5;
+
+        for(let i=0; i<5; i++) {
+            let germElem = document.createElement('div');
+            germElem.className = 'germ';
+            germElem.innerText = germs[i];
+            germElem.style.left = Math.floor(Math.random() * 80) + '%';
+            germElem.style.top = Math.floor(Math.random() * 60) + 10 + '%';
+            germElem.style.animationDelay = Math.random() * 2 + 's';
+            
+            germElem.onclick = function() {
+                this.style.transform = 'scale(0)';
+                this.style.opacity = '0';
+                setTimeout(() => this.remove(), 200);
+                germsLeft--;
+                if(germsLeft === 0) {
+                    document.getElementById('gameStatus').innerText = "✨ Success! Patay na ang lahat ng masamang bacteria!";
+                }
+            };
+            gameArea.appendChild(germElem);
+        }
+
+        // --- 4. GAMIFIED QUIZ SYSTEM ---
+        let currentScore = 0;
+        let answeredQuestions = 0;
+
+        function answer(btn, qNum, isCorrect) {
+            let container = document.getElementById('q' + qNum + '-box');
+            let buttons = container.getElementsByTagName('button');
+            
+            for(let b of buttons) {
+                b.disabled = true;
+                if(b.getAttribute('onclick').includes('true')) {
+                    b.style.backgroundColor = '#dcfce7'; 
+                    b.style.borderColor = '#16a34a';
+                    b.style.color = '#166534';
+                }
+            }
+
+            if(isCorrect) {
+                currentScore++;
+                document.getElementById('scoreText').innerText = currentScore;
+            } else {
+                btn.style.backgroundColor = '#fee2e2';
+                btn.style.borderColor = '#dc2626';
+                btn.style.color = '#991b1b';
+            }
+
+            answeredQuestions++;
+
+            if(answeredQuestions === 3) {
+                let celeb = document.getElementById('celebration');
+                celeb.style.display = 'block';
+                if(currentScore === 3) {
+                    celeb.innerHTML = "<h3 style='color: #15803d; font-size: 1.8rem;'>🏆 Perfect Score!</h3><p>Napakagaling! Isa ka nang munting scientist!</p>";
+                } else if(currentScore === 2) {
+                    celeb.innerHTML = "<h3 style='color: #15803d; font-size: 1.8rem;'>🎉 Great Job!</h3><p>Pasa ka sa module na ito! Good job!</p>";
+                } else {
+                    celeb.innerHTML = "<h3 style='color: #b45309; font-size: 1.8rem;'>📚 Keep Learning!</h3><p>Maaari mong basahin ulit ang lesson sa itaas para mas matuto.</p>";
+                }
+            }
+        }
+    </script>
+</body>
+</html>
